@@ -253,5 +253,5 @@ absolute references.
 - [ ] Decide whether the CUDA kernels for the four removed concepts should
       also be retired; if yes, open a separate PR in
       `CentaurTechnicalIndicators-Rust-Cuda`.
-- [ ] Tag `centaur-v2.0.0` only after the binding-repo PRs are queued and
+- [ ] Tag `v2.0.0` only after the binding-repo PRs are queued and
       pass CI against the 2.0-rc tag.
