@@ -4,6 +4,7 @@ This file preserves the pre-rebrand RustTI release history that originally lived
 
 ## Historical scope
 These releases predate the Centaur rebrand and should be interpreted as RustTI-only history.
+Their tags are named `rust_ti-vX.Y.Z`; `vX.Y.Z` tags belong to `centaur_technical_indicators`.
 
 ## [2.2.0] - 2025-10-19
 ### Added

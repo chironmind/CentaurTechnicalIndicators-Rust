@@ -59,14 +59,19 @@ summary: The one list of open work on the Rust core crate. Each entry has a prio
   without the maintainer.
 - The review asked for a package dry-run (`cargo package --list` or
   `cargo publish --dry-run`) among the release checks. CI has none.
-- The 2026 releases are tagged `v1.0.0`, `v1.2.2` and `v1.3.0`, and the changelog links use
-  that form. The tags `v1.4.0` and `v2.0.0` already exist: they name `rust_ti` releases from
-  2025.
+- The renamed crate's releases are tagged `vX.Y.Z` (`v1.0.0`, `v1.2.0`, `v1.2.1`, `v1.2.2`
+  and `v1.3.0`), and the changelog links use that form. The old `rust_ti` releases are
+  tagged `rust_ti-vX.Y.Z`.
+- Until 2026-12-10 both crates shared the `v` form. 21 old tags held names the renamed
+  crate needs, `v1.4.0` and `v2.0.0` among them, and `v1.2.0` and `v1.2.1` pointed at
+  `rust_ti` code. That day the old tags were renamed, `rust_ti-v1.3.0` was added, and
+  `v1.2.0` and `v1.2.1` were put on the commits the two crates.io releases were built from.
+- The 24 tags made that day are signed, and each is dated as the commit it marks, because
+  GitHub orders its lists of releases and tags by tag date. Each tag's message gives the
+  day the tag was made.
 
 ### What is still missing
 - The maintainer's choice of tool.
-- The tag name for 1.4.0 and 2.0.0, given the two tags that already exist. `2_0_PLAN.md`
-  writes the 2.0 tag as `centaur-v2.0.0`.
 - For `release-plz`: the secrets.
 
 ## B3 · The seven deprecated functions point at their 2.0 migration
