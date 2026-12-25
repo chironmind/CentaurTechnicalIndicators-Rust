@@ -5,6 +5,9 @@
 > the maintainer and the binding-repo PRs are queued up. This document is
 > the place where each item is classified, sized, and stitched to its
 > downstream impact before the 2.0 cut.
+>
+> Landed early, in 1.4.0: NaN/inf audit sites 1, 2, 8 and 9, and new
+> deprecation notes on the seven functions.
 
 ## Scope
 
@@ -13,8 +16,8 @@ hygiene cycle deferred:
 
 1. Remove the seven deprecated functions inventoried below.
 2. Add `#[non_exhaustive]` to `TechnicalIndicatorError`.
-3. Resolve the NaN/inf audit: every site classified as a structured-error
-   change lands as a breaking validation tightening.
+3. Resolve what is left of the NaN/inf audit: every site classified as a
+   structured-error change lands as a breaking validation tightening.
 
 Nothing else (new indicators, refactors, new public types) goes in 2.0
 unless explicitly requested.
@@ -23,24 +26,25 @@ unless explicitly requested.
 
 Each function has been `#[deprecated(since = "1.0.0", note = "...")]` since
 2026-01. The "Path in source" column gives the file and line of the
-`#[deprecated]` attribute.
+`#[deprecated]` attribute as of 1.4.0, which rewrote the notes. Each note says
+the function "will be removed in 2.0" and links this plan.
 
 ### Momentum indicators (six functions, three concepts)
 
-| Function | Path in source | Deprecated `note` text |
+| Function | Path in source | Replacement in the `note` |
 |---|---|---|
-| `single::signal_line` | `src/momentum_indicators.rs:988` | Users can call the moving average functions directly on the MACD values to get the signal line. |
-| `bulk::signal_line` | `src/momentum_indicators.rs:2183` | Same — apply a moving average to the bulk MACD output. |
-| `single::slow_stochastic` | `src/momentum_indicators.rs:269` | Users can call the moving average functions directly on the SO. |
-| `bulk::slow_stochastic` | `src/momentum_indicators.rs:1590` | Same — apply a moving average to the bulk stochastic output. |
-| `single::slowest_stochastic` | `src/momentum_indicators.rs:349` | Same — apply a moving average to the slow stochastic output. |
-| `bulk::slowest_stochastic` | `src/momentum_indicators.rs:1660` | Same — apply a moving average to the bulk slow stochastic output. |
+| `single::signal_line` | `src/momentum_indicators.rs:1003` | `moving_average::single::moving_average`, or `median` or `mode` from `basic_indicators::single`, on the MACD values. |
+| `bulk::signal_line` | `src/momentum_indicators.rs:2199` | `moving_average::bulk::moving_average`, or `median` or `mode` from `basic_indicators::bulk`, on the MACD values. |
+| `single::slow_stochastic` | `src/momentum_indicators.rs:278` | `moving_average::single::moving_average`, or `median` or `mode` from `basic_indicators::single`, on the stochastic oscillator values. |
+| `bulk::slow_stochastic` | `src/momentum_indicators.rs:1605` | `moving_average::bulk::moving_average`, or `median` or `mode` from `basic_indicators::bulk`, on the stochastic oscillator values. |
+| `single::slowest_stochastic` | `src/momentum_indicators.rs:358` | `moving_average::single::moving_average`, or `median` or `mode` from `basic_indicators::single`, on the slow stochastic values. |
+| `bulk::slowest_stochastic` | `src/momentum_indicators.rs:1675` | `moving_average::bulk::moving_average`, or `median` or `mode` from `basic_indicators::bulk`, on the slow stochastic values. |
 
 ### Volatility indicators (one function)
 
-| Function | Path in source | Deprecated `note` text |
+| Function | Path in source | Replacement in the `note` |
 |---|---|---|
-| `bulk::volatility_system` | `src/volatility_indicators.rs:209` | This function is deprecated as it is not commonly used. |
+| `bulk::volatility_system` | `src/volatility_indicators.rs:214` | None. Stay on a 1.x release or copy the calculation. |
 
 Note: there is **no `single::volatility_system`** — the `single` module of
 `volatility_indicators` exposes only `ulcer_index`. Removal only touches
@@ -203,40 +207,38 @@ codebase. Each site needs the maintainer's explicit sign-off before the
 
 Line numbers below are accurate as of the PR3 cut (after PR1 and PR2 land);
 they will shift again as 2.0 is implemented, so use them as anchors, not
-absolute references.
+absolute references. For a site that has landed, "Current behavior" is what
+the function did before the release named in the last column.
 
 | # | Site | Trigger input | Current behavior | Recommended class |
 |---|---|---|---|---|
-| 1 | `src/momentum_indicators.rs:219` `single::stochastic_oscillator` (division at the `(max - min)` line) | flat input (`max == min`) | returns NaN | **bug-fix** — return `0.0` (matches CMO precedent in commit `0217469`). |
-| 2 | `src/momentum_indicators.rs:429` `single::williams_percent_r` (division at `(max_high - min_low)`) | flat OHLC (`max_high == min_low`) | returns NaN | **bug-fix** — return `0.0`. |
+| 1 | `src/momentum_indicators.rs:219` `single::stochastic_oscillator` (division at the `(max - min)` line) | flat input (`max == min`) | returns NaN | **bug-fix, landed in 1.4.0** — returns `0.0` (matches CMO precedent in commit `0217469`). A `NaN` latest price still gives `NaN`. |
+| 2 | `src/momentum_indicators.rs:429` `single::williams_percent_r` (division at `(max_high - min_low)`) | flat OHLC (`max_high == min_low`) | returns NaN, or inf if the close is outside the range | **bug-fix, landed in 1.4.0** — returns `0.0`. A `NaN` close still gives `NaN`. |
 | 3 | `src/momentum_indicators.rs:534` `single::rate_of_change` | `previous_price == 0.0` | returns inf or NaN | **2.0-breaking validation change** — `Err(InvalidValue { name: "previous_price", value: 0.0, reason: "must be non-zero" })`. A zero previous price is nonsensical for ROC and should be rejected loudly. |
 | 4 | `src/other_indicators.rs:93` `single::return_on_investment` (and its bulk caller at line 334) | `investment == 0.0` | returns inf or NaN | **2.0-breaking validation change** — `Err(InvalidValue { name: "investment", value: 0.0, reason: "must be non-zero" })`. Note: `single::return_on_investment` currently has no `Result` return — promoting to `Result` is itself a breaking signature change. Bundle both. |
 | 5 | `src/momentum_indicators.rs:1332` `single::percentage_price_oscillator` (and the bulk wrapper at line 2454) | long-period MA evaluates to `0.0` (all-zero input) | returns NaN/inf | **documented current behavior** — the trigger requires a degenerate all-zero series. Add a rustdoc note rather than a validation arm. |
 | 6 | `src/strength_indicators.rs:148` `single::volume_index` (the `change = (current_close - previous_close) / previous_close` line) | `previous_close == 0.0` | returns inf/NaN | **2.0-breaking validation change** — `Err(InvalidValue { name: "previous_close", value: 0.0, reason: "must be non-zero" })`. Like site 4, `single::volume_index` returns `f64` today (no `Result`), so promoting it is itself a breaking signature change. |
 | 7 | `src/trend_indicators.rs:354` `single::volume_price_trend` (and bulk at line 1174) | `previous_price == 0.0` | returns inf/NaN | **2.0-breaking validation change** — same shape as site 3. |
-| 8 | `src/volatility_indicators.rs:67` `single::ulcer_index` (division by `period_max`) | `period_max == 0.0` (only possible with zero-only input) | returns NaN | **documented current behavior** — ulcer index over an all-zero series is mathematically undefined; rustdoc should state this; no validation change. |
-| 9 | `src/basic_indicators.rs:838` `bulk::log` | non-positive entries in `prices` | returns NaN (silent `.ln()` of `<= 0`); only `assert_non_empty` runs before the `.ln()` map | **bug-fix** — `single::log_difference` already validates positivity. Add an equivalent per-element positivity check to `bulk::log` before the `.ln()` map. This brings `bulk::log` into parity with the rest of the log family. |
+| 8 | `src/volatility_indicators.rs:67` `single::ulcer_index` (division by `period_max`) | `period_max == 0.0` at any bar after the first (an all-zero series, or one whose first two prices are zero) | returns NaN or inf | **documented current behavior, landed in 1.4.0** — the drawdown from a zero maximum is mathematically undefined; rustdoc states this; no validation change. |
+| 9 | `src/basic_indicators.rs:838` `bulk::log` | non-positive entries in `prices` | returns NaN or -inf (silent `.ln()` of `<= 0`); only `assert_non_empty` runs before the `.ln()` map | **bug-fix, landed in 1.4.0** — returns `Err(InvalidValue)` for a price `<= 0`, in parity with `log_difference` and `log_standard_deviation`. A `NaN` price still gives `NaN`. |
 
 ### Sequencing within 2.0
 
-1. Land the bug-fix items (sites 1, 2, 9) first — they restore intended
-   behavior and won't surprise anyone who reads the rustdoc.
-2. Bundle the validation-change items (sites 3-7) into a single PR titled
+1. Done in 1.4.0: the bug-fix items (sites 1, 2, 9) and the rustdoc note for
+   site 8.
+2. Bundle the validation-change items (sites 3, 4, 6 and 7) into a single PR titled
    "`feat!: validate non-zero divisors in ROC / ROI / volume_index / VPT`"
    with the `Compatibility` section enumerating every now-rejected input
    shape.
-3. Add the rustdoc note for site 8 as part of the same PR as site 9 (both
-   touch boundary documentation).
+3. Add the rustdoc note for site 5.
 
 ## Open questions for the maintainer
 
-1. **Bug-fix vs. validation for sites 1 and 2.** Returning `0.0` on flat
-   input is the CMO precedent (the 2026-04 fix). It treats "no movement"
-   as "no momentum signal." An alternative is to return an `Err(EmptyData)`
-   (technically the data is non-empty but contains no information). The
-   recommendation is `0.0` to match precedent; flag if you prefer Err.
-2. **`single::ulcer_index` on all-zero input.** Confirm "document the
-   NaN" is acceptable rather than rejecting at the boundary.
+1. **Bug-fix vs. validation for sites 1 and 2.** Answered 2026-12-25: `0.0`,
+   to match the CMO precedent. An `Err` would make a whole bulk call fail on
+   one flat window.
+2. **`single::ulcer_index` on all-zero input.** Answered 2026-12-25:
+   documenting the `NaN` is enough.
 3. **2.0 release window.** Whether to bundle 2.0 with a downstream
    `centaur-optimizer` consumer commitment (`FromStr` in core, Python
    wrapper consolidation, etc.) or ship 2.0 first and follow up.
@@ -244,7 +246,7 @@ absolute references.
 ## Cross-repo coordination checklist (when 2.0 actually ships)
 
 - [ ] Open the core 2.0 PR (this repo): removes the seven functions, adds
-      `#[non_exhaustive]`, lands NaN/inf changes per the table above.
+      `#[non_exhaustive]`, lands the remaining NaN/inf changes per the table above.
 - [ ] Open coordinated `CentaurTechnicalIndicators-Python` PR: removes the
       four PyO3 deprecation wrappers, drops the `test_deprecations.py`
       coverage, bumps core dep to `2.0`.

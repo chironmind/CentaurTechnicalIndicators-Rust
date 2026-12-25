@@ -32,7 +32,7 @@ cargo add centaur_technical_indicators
 ```
 Or, manually in your `Cargo.toml`:
 ```toml
-centaur_technical_indicators = "1.3.0"
+centaur_technical_indicators = "1.4.0"
 ```
 
 **2. Calculate your first indicator:**
@@ -314,11 +314,10 @@ Centaur Technical Indicators is the continuation of `RustTI` under a new name. T
 
 ## 📰 Release Notes
 
-**Latest (v1.3.0):**
-- Added maximum favorable excursion (MFE) primitives: `chart_trends::peak_favorable_move` and `valley_favorable_move`
-- Fixed `chart_trends::peaks` / `valleys` correctness bugs (spurious or dropped extrema around index 0 and after monotonic runs)
-- Hardened library functions against all-NaN input that previously panicked
-- Implemented `Display` on all public types; added per-category examples; declared MSRV 1.81
+**Latest (v1.4.0):**
+- Fixed `stochastic_oscillator` and `williams_percent_r` returning `NaN` on a flat window; they now return `0.0`, as RSI and CMO do
+- Fixed `basic_indicators::bulk::log` returning `NaN` or `-inf` for a price of zero or below; it now returns an error
+- The seven deprecated functions now name 2.0 as the release that removes them and say what to use instead
 
 [Human friendly changelog →](https://github.com/ChironMind/CentaurTechnicalIndicators-Rust/blob/main/CHANGELOG.md)
 
