@@ -221,8 +221,9 @@ pub mod single {
         let max = ordered_prices[ordered_prices.len() - 1];
         let latest = prices[prices.len() - 1];
         let range = max - min;
-        if range == 0.0 && !latest.is_nan() {
-            return Ok(0.0); // flat window: no range to place the price in
+        if range == 0.0 {
+            // Flat window: no range to place the price in. A NaN price stays NaN.
+            return Ok(if latest.is_nan() { f64::NAN } else { 0.0 });
         }
         Ok(100.0 * ((latest - min) / range))
     }
@@ -436,8 +437,9 @@ pub mod single {
         let max_high = max(highs)?;
         let min_low = min(lows)?;
         let range = max_high - min_low;
-        if range == 0.0 && !close.is_nan() {
-            return Ok(0.0); // flat window: no range to place the close in
+        if range == 0.0 {
+            // Flat window: no range to place the close in. A NaN close stays NaN.
+            return Ok(if close.is_nan() { f64::NAN } else { 0.0 });
         }
         Ok(-100.0_f64 * ((max_high - close) / range))
     }

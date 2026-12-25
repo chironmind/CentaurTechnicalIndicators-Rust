@@ -844,18 +844,18 @@ pub mod bulk {
     #[inline]
     pub fn log(prices: &[f64]) -> crate::Result<Vec<f64>> {
         assert_non_empty("prices", prices)?;
-        let mut logs = Vec::with_capacity(prices.len());
-        for &price in prices {
-            if price <= 0.0 {
+        // No early exit, so the compiler can vectorise the check.
+        let has_non_positive = prices.iter().fold(false, |found, &p| found | (p <= 0.0));
+        if has_non_positive {
+            if let Some(&price) = prices.iter().find(|&&p| p <= 0.0) {
                 return Err(crate::TechnicalIndicatorError::InvalidValue {
                     name: "prices".to_string(),
                     value: price,
                     reason: "requires all positive values".to_string(),
                 });
             }
-            logs.push(price.ln());
         }
-        Ok(logs)
+        Ok(prices.iter().map(|&p| p.ln()).collect())
     }
 
     /// Calculates the difference between the natural logarithm at t and t-1
