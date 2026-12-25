@@ -1,0 +1,43 @@
+name: Publish to crates.io
+
+on:
+  push:
+    tags:
+      - "v*.*.*"       # Publish on version tags, e.g. v1.4.0 (old rust_ti-v* tags do not match)
+
+# Trusted Publishing (OIDC): id-token lets crates.io mint a short-lived token at
+# publish time, so no registry token is stored. contents:read is for checkout.
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set Rust toolchain (stable)
+      run: |
+        rustup update stable
+        rustup default stable
+    - name: Check that the tag matches the crate version
+      run: |
+        version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
+        if [[ "${GITHUB_REF_NAME}" != "v${version}" ]]; then
+          echo "Tag ${GITHUB_REF_NAME} does not match Cargo.toml version ${version}."
+          exit 1
+        fi
+    - name: Cargo test
+      run: cargo test
+    # Authenticates against the crates.io Trusted Publisher configured for this crate
+    # (GitHub, chironmind/CentaurTechnicalIndicators-Rust, publish.yml).
+    - name: Get a crates.io token (Trusted Publishing / OIDC)
+      id: auth
+      uses: rust-lang/crates-io-auth-action@v1
+    - name: Cargo publish
+      run: cargo publish
+      env:
+        CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

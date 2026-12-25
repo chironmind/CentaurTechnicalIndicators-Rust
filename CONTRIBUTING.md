@@ -67,6 +67,20 @@ cargo doc --no-deps
 
 `Cargo.lock` is **not** committed (per [Cargo's recommendation for library crates](https://doc.rust-lang.org/cargo/faq.html#why-have-cargolock-in-version-control)). It is listed in `.gitignore`. Downstream consumers resolve their own dependency versions; CI does the same, exercising the latest compatible versions.
 
+## Releasing (maintainers)
+
+1. In a pull request, set `version` in `Cargo.toml`, date the release's section in
+   `CHANGELOG.md`, and update the version and release notes in `README.md`.
+2. Merge it once CI is green. The `package` job runs `cargo publish --dry-run`.
+3. Tag the merge commit `vX.Y.Z` and push the tag. `.github/workflows/publish.yml` checks that
+   the tag matches `Cargo.toml`, runs the tests and publishes the crate.
+4. Write the GitHub release from the tag.
+
+A published version cannot be replaced, only yanked. The workflow uses crates.io
+[Trusted Publishing](https://crates.io/docs/trusted-publishing), so no registry token is
+stored. The crate's settings on crates.io must list this repository and `publish.yml` as a
+trusted publisher.
+
 ## AI-Assisted Contributions
 
 If AI tools were used (Copilot, Codex, etc.), include what the assistant changed and what you verified manually in the PR.
