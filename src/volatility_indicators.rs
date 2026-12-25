@@ -47,6 +47,10 @@ pub mod single {
     ///
     /// The calculated indicator value
     ///
+    /// The drawdown at each bar is divided by the highest price so far, so the result is `NaN`
+    /// or infinite when that running maximum is zero at any bar after the first. An all-zero
+    /// series gives `NaN`, and so does one whose first two prices are zero.
+    ///
     /// # Errors
     ///
     /// Returns `TechnicalIndicatorError::EmptyData` if `prices` is empty
@@ -95,7 +99,8 @@ pub mod bulk {
     ///
     /// # Returns
     ///
-    /// A vector of calculated values
+    /// A vector of calculated values. A window whose running maximum is zero at any bar after
+    /// its first gives `NaN` or infinity; see [`single::ulcer_index`]
     ///
     /// # Errors
     ///
@@ -291,6 +296,14 @@ mod tests {
         let prices = Vec::new();
         let result = single::ulcer_index(&prices);
         assert!(result.is_err());
+    }
+
+    #[test]
+    fn single_ulcer_index_zero_running_maximum() {
+        // Documented behaviour: a zero running maximum makes the drawdown undefined.
+        assert!(single::ulcer_index(&[0.0, 0.0, 0.0]).unwrap().is_nan());
+        assert!(single::ulcer_index(&[0.0, 0.0, 5.0]).unwrap().is_nan());
+        assert_eq!(0.0, single::ulcer_index(&[0.0, 5.0]).unwrap());
     }
 
     #[test]

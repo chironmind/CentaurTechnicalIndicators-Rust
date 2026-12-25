@@ -829,6 +829,7 @@ pub mod bulk {
     /// # Errors
     ///
     /// Returns `TechnicalIndicatorError::EmptyData` if `prices.is_empty()`
+    /// Returns `TechnicalIndicatorError::InvalidValue` if any price is <= 0
     ///
     /// # Examples
     ///
@@ -843,7 +844,18 @@ pub mod bulk {
     #[inline]
     pub fn log(prices: &[f64]) -> crate::Result<Vec<f64>> {
         assert_non_empty("prices", prices)?;
-        Ok(prices.iter().map(|&p| p.ln()).collect())
+        let mut logs = Vec::with_capacity(prices.len());
+        for &price in prices {
+            if price <= 0.0 {
+                return Err(crate::TechnicalIndicatorError::InvalidValue {
+                    name: "prices".to_string(),
+                    value: price,
+                    reason: "requires all positive values".to_string(),
+                });
+            }
+            logs.push(price.ln());
+        }
+        Ok(logs)
     }
 
     /// Calculates the difference between the natural logarithm at t and t-1
@@ -1423,6 +1435,24 @@ mod tests {
         let prices = Vec::new();
         let result = bulk::log(&prices);
         assert!(result.is_err());
+    }
+
+    #[test]
+    fn bulk_log_errors_on_non_positive() {
+        for bad in [0.0, -1.0] {
+            let result = bulk::log(&[100.0, bad, 101.0]);
+            assert!(matches!(
+                result,
+                Err(crate::TechnicalIndicatorError::InvalidValue { value, .. }) if value == bad
+            ));
+        }
+    }
+
+    #[test]
+    fn bulk_log_passes_nan_through() {
+        let logs = bulk::log(&[1.0, f64::NAN]).unwrap();
+        assert_eq!(0.0, logs[0]);
+        assert!(logs[1].is_nan());
     }
 
     #[test]

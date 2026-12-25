@@ -215,6 +215,17 @@ fn flat_input_no_nan() {
                 "cmo was NaN on flat input (value={value}, n={n})"
             );
 
+            // The stochastic oscillator and Williams %R have no range on flat input
+            // and return 0.0 (they returned NaN before 1.4.0).
+            let so = momentum_indicators::single::stochastic_oscillator(&prices).unwrap();
+            assert_eq!(
+                0.0, so,
+                "stochastic oscillator on flat input (value={value}, n={n})"
+            );
+            let wpr =
+                momentum_indicators::single::williams_percent_r(&prices, &prices, value).unwrap();
+            assert_eq!(0.0, wpr, "williams %R on flat input (value={value}, n={n})");
+
             // Mean of a constant must equal the constant (relative tolerance for
             // FP summation drift at large magnitudes).
             let mean = basic_indicators::single::mean(&prices).unwrap();
