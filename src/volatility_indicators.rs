@@ -213,7 +213,7 @@ pub mod bulk {
     ///
     #[deprecated(
         since = "1.0.0",
-        note = "This function is deprecated as it is not commonly used."
+        note = "will be removed in 2.0, with no direct replacement. To keep it, stay on a 1.x release or copy the calculation into your own code. See https://github.com/chironmind/CentaurTechnicalIndicators-Rust/blob/main/docs/2_0_PLAN.md"
     )]
     pub fn volatility_system(
         highs: &[f64],

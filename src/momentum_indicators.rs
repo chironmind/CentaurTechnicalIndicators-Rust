@@ -276,7 +276,7 @@ pub mod single {
     #[allow(deprecated)]
     #[deprecated(
         since = "1.0.0",
-        note = "Users can call the moving average functions directly on the SO"
+        note = "will be removed in 2.0. Apply `moving_average::single::moving_average`, or `median` or `mode` from `basic_indicators::single`, to the stochastic oscillator values. See https://github.com/chironmind/CentaurTechnicalIndicators-Rust/blob/main/docs/2_0_PLAN.md"
     )]
     pub fn slow_stochastic(
         stochastics: &[f64],
@@ -356,7 +356,7 @@ pub mod single {
     #[allow(deprecated)]
     #[deprecated(
         since = "1.0.0",
-        note = "Users can call the moving average functions directly on the SO"
+        note = "will be removed in 2.0. Apply `moving_average::single::moving_average`, or `median` or `mode` from `basic_indicators::single`, to the slow stochastic values. See https://github.com/chironmind/CentaurTechnicalIndicators-Rust/blob/main/docs/2_0_PLAN.md"
     )]
     pub fn slowest_stochastic(
         slow_stochastics: &[f64],
@@ -1000,7 +1000,7 @@ pub mod single {
     #[allow(deprecated)]
     #[deprecated(
         since = "1.0.0",
-        note = "Users can call the moving average functions directly on the MACD values to get the signal line."
+        note = "will be removed in 2.0. Apply `moving_average::single::moving_average`, or `median` or `mode` from `basic_indicators::single`, to the MACD values. See https://github.com/chironmind/CentaurTechnicalIndicators-Rust/blob/main/docs/2_0_PLAN.md"
     )]
     pub fn signal_line(
         macds: &[f64],
@@ -1602,7 +1602,7 @@ pub mod bulk {
     #[allow(deprecated)]
     #[deprecated(
         since = "1.0.0",
-        note = "Users can call the moving average functions directly on the SO"
+        note = "will be removed in 2.0. Apply `moving_average::bulk::moving_average`, or `median` or `mode` from `basic_indicators::bulk`, to the stochastic oscillator values. See https://github.com/chironmind/CentaurTechnicalIndicators-Rust/blob/main/docs/2_0_PLAN.md"
     )]
     pub fn slow_stochastic(
         stochastics: &[f64],
@@ -1672,7 +1672,7 @@ pub mod bulk {
     #[allow(deprecated)]
     #[deprecated(
         since = "1.0.0",
-        note = "Users can call the moving average functions directly on the SO"
+        note = "will be removed in 2.0. Apply `moving_average::bulk::moving_average`, or `median` or `mode` from `basic_indicators::bulk`, to the slow stochastic values. See https://github.com/chironmind/CentaurTechnicalIndicators-Rust/blob/main/docs/2_0_PLAN.md"
     )]
     pub fn slowest_stochastic(
         slow_stochastics: &[f64],
@@ -2196,7 +2196,7 @@ pub mod bulk {
     #[allow(deprecated)]
     #[deprecated(
         since = "1.0.0",
-        note = "Users can call the moving average functions directly on the MACD values to get the signal line."
+        note = "will be removed in 2.0. Apply `moving_average::bulk::moving_average`, or `median` or `mode` from `basic_indicators::bulk`, to the MACD values. See https://github.com/chironmind/CentaurTechnicalIndicators-Rust/blob/main/docs/2_0_PLAN.md"
     )]
     pub fn signal_line(
         macds: &[f64],
