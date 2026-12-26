@@ -255,6 +255,11 @@ pub fn valleys(
 /// A point with no favorable (downward) move yields a value `<= 0`; flooring is
 /// the caller's responsibility, not the library's.
 ///
+/// # Adverse move
+///
+/// The adverse move at a peak (maximum adverse excursion, MAE) is the largest rise after it.
+/// [`valley_favorable_move`] with the same arguments returns it.
+///
 /// # Errors
 ///
 /// Returns `TechnicalIndicatorError::EmptyData` if `prices` is empty, or
@@ -271,6 +276,10 @@ pub fn valleys(
 /// // no drop: window [101.0, 102.0, 103.0], min 101.0 -> 100.0 - 101.0 = -1.0 (returned, not floored)
 /// let mfe = centaur_technical_indicators::chart_trends::peak_favorable_move(&[100.0, 101.0, 102.0, 103.0], 0, 3).unwrap();
 /// assert_eq!(mfe, -1.0);
+///
+/// // adverse move at the same peak: window [104.0, 109.0, 100.0], max 109.0 -> 109.0 - 107.0 = 2.0
+/// let mae = centaur_technical_indicators::chart_trends::valley_favorable_move(&[107.0, 104.0, 109.0, 100.0], 0, 3).unwrap();
+/// assert_eq!(mae, 2.0);
 ///
 /// // forward window runs past the end -> error
 /// assert!(centaur_technical_indicators::chart_trends::peak_favorable_move(&[100.0, 101.0, 102.0], 1, 3).is_err());
@@ -301,6 +310,11 @@ pub fn peak_favorable_move(prices: &[f64], index: usize, period: usize) -> crate
 /// A point with no favorable (upward) move yields a value `<= 0`; flooring is
 /// the caller's responsibility, not the library's.
 ///
+/// # Adverse move
+///
+/// The adverse move at a valley (maximum adverse excursion, MAE) is the largest drop after it.
+/// [`peak_favorable_move`] with the same arguments returns it.
+///
 /// # Errors
 ///
 /// Returns `TechnicalIndicatorError::EmptyData` if `prices` is empty, or
@@ -317,6 +331,10 @@ pub fn peak_favorable_move(prices: &[f64], index: usize, period: usize) -> crate
 /// // no rise: window [104.0, 103.0, 102.0], max 104.0 -> 104.0 - 105.0 = -1.0 (returned, not floored)
 /// let mfe = centaur_technical_indicators::chart_trends::valley_favorable_move(&[105.0, 104.0, 103.0, 102.0], 0, 3).unwrap();
 /// assert_eq!(mfe, -1.0);
+///
+/// // adverse move at the same valley: window [102.0, 97.0, 104.0], min 97.0 -> 100.0 - 97.0 = 3.0
+/// let mae = centaur_technical_indicators::chart_trends::peak_favorable_move(&[100.0, 102.0, 97.0, 104.0], 0, 3).unwrap();
+/// assert_eq!(mae, 3.0);
 ///
 /// // forward window runs past the end -> error
 /// assert!(centaur_technical_indicators::chart_trends::valley_favorable_move(&[100.0, 101.0, 102.0], 1, 3).is_err());

@@ -107,6 +107,36 @@ pub fn assert_positive(name: &str, value: f64) -> crate::Result<()> {
     Ok(())
 }
 
+/// Validates that no value in a slice is zero or negative
+///
+/// Unlike [`assert_positive`], a `NaN` passes, so that missing data propagates to the output.
+///
+/// # Arguments
+///
+/// * `name` - Human-readable name of the data
+/// * `values` - The values to validate
+///
+/// # Errors
+///
+/// Returns `TechnicalIndicatorError::InvalidValue` with the first value that is <= 0
+#[inline]
+pub fn assert_none_non_positive(name: &str, values: &[f64]) -> crate::Result<()> {
+    // No early exit, so the compiler can vectorise the check.
+    let has_non_positive = values
+        .iter()
+        .fold(false, |found, &value| found | (value <= 0.0));
+    if has_non_positive {
+        if let Some(&value) = values.iter().find(|&&value| value <= 0.0) {
+            return Err(crate::TechnicalIndicatorError::InvalidValue {
+                name: name.to_string(),
+                value,
+                reason: "requires all positive values".to_string(),
+            });
+        }
+    }
+    Ok(())
+}
+
 /// Validates that a value is greater than a minimum
 ///
 /// # Arguments
@@ -305,6 +335,23 @@ mod tests {
             Err(crate::TechnicalIndicatorError::InvalidValue { name, value, .. }) => {
                 assert_eq!(name, "value");
                 assert_eq!(value, 0.0);
+            }
+            _ => panic!("Expected InvalidValue error"),
+        }
+    }
+
+    #[test]
+    fn test_assert_none_non_positive_ok() {
+        assert!(assert_none_non_positive("prices", &[1.0, f64::NAN, 0.5]).is_ok());
+    }
+
+    #[test]
+    fn test_assert_none_non_positive_reports_first() {
+        let result = assert_none_non_positive("prices", &[1.0, f64::NAN, -2.0, 0.0]);
+        match result {
+            Err(crate::TechnicalIndicatorError::InvalidValue { name, value, .. }) => {
+                assert_eq!(name, "prices");
+                assert_eq!(value, -2.0);
             }
             _ => panic!("Expected InvalidValue error"),
         }

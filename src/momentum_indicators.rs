@@ -187,7 +187,7 @@ pub mod single {
     ///
     /// # Returns
     ///
-    /// The calculated indicator value
+    /// The calculated indicator value, or `0.0` if the window is flat (every price is the same)
     ///
     /// # Errors
     ///
@@ -219,7 +219,13 @@ pub mod single {
         }
         let min = ordered_prices[0];
         let max = ordered_prices[ordered_prices.len() - 1];
-        Ok(100.0 * ((prices.last().unwrap() - min) / (max - min)))
+        let latest = prices[prices.len() - 1];
+        let range = max - min;
+        if range == 0.0 {
+            // Flat window: no range to place the price in. A NaN price stays NaN.
+            return Ok(if latest.is_nan() { f64::NAN } else { 0.0 });
+        }
+        Ok(100.0 * ((latest - min) / range))
     }
 
     /// Calculates the slow stochastic
@@ -271,7 +277,7 @@ pub mod single {
     #[allow(deprecated)]
     #[deprecated(
         since = "1.0.0",
-        note = "Users can call the moving average functions directly on the SO"
+        note = "will be removed in 2.0. Apply `moving_average::single::moving_average`, or `median` or `mode` from `basic_indicators::single`, to the stochastic oscillator values. See https://github.com/chironmind/CentaurTechnicalIndicators-Rust/blob/main/docs/2_0_PLAN.md"
     )]
     pub fn slow_stochastic(
         stochastics: &[f64],
@@ -351,7 +357,7 @@ pub mod single {
     #[allow(deprecated)]
     #[deprecated(
         since = "1.0.0",
-        note = "Users can call the moving average functions directly on the SO"
+        note = "will be removed in 2.0. Apply `moving_average::single::moving_average`, or `median` or `mode` from `basic_indicators::single`, to the slow stochastic values. See https://github.com/chironmind/CentaurTechnicalIndicators-Rust/blob/main/docs/2_0_PLAN.md"
     )]
     pub fn slowest_stochastic(
         slow_stochastics: &[f64],
@@ -396,7 +402,8 @@ pub mod single {
     ///
     /// # Returns
     ///
-    /// The calculated indicator value
+    /// The calculated indicator value, or `0.0` if the window is flat (the highest high equals
+    /// the lowest low). A `NaN` close gives `NaN`, flat window or not
     ///
     /// # Errors
     ///
@@ -429,7 +436,12 @@ pub mod single {
         assert_non_empty("highs", highs)?;
         let max_high = max(highs)?;
         let min_low = min(lows)?;
-        Ok(-100.0_f64 * ((max_high - close) / (max_high - min_low)))
+        let range = max_high - min_low;
+        if range == 0.0 {
+            // Flat window: no range to place the close in. A NaN close stays NaN.
+            return Ok(if close.is_nan() { f64::NAN } else { 0.0 });
+        }
+        Ok(-100.0_f64 * ((max_high - close) / range))
     }
 
     /// Calculates the Money Flow Index (MFI)
@@ -990,7 +1002,7 @@ pub mod single {
     #[allow(deprecated)]
     #[deprecated(
         since = "1.0.0",
-        note = "Users can call the moving average functions directly on the MACD values to get the signal line."
+        note = "will be removed in 2.0. Apply `moving_average::single::moving_average`, or `median` or `mode` from `basic_indicators::single`, to the MACD values. See https://github.com/chironmind/CentaurTechnicalIndicators-Rust/blob/main/docs/2_0_PLAN.md"
     )]
     pub fn signal_line(
         macds: &[f64],
@@ -1503,7 +1515,7 @@ pub mod bulk {
     ///
     /// # Returns
     ///
-    /// A vector of calculated values
+    /// A vector of calculated values. A flat window (every price is the same) gives `0.0`
     ///
     /// # Errors
     ///
@@ -1592,7 +1604,7 @@ pub mod bulk {
     #[allow(deprecated)]
     #[deprecated(
         since = "1.0.0",
-        note = "Users can call the moving average functions directly on the SO"
+        note = "will be removed in 2.0. Apply `moving_average::bulk::moving_average`, or `median` or `mode` from `basic_indicators::bulk`, to the stochastic oscillator values. See https://github.com/chironmind/CentaurTechnicalIndicators-Rust/blob/main/docs/2_0_PLAN.md"
     )]
     pub fn slow_stochastic(
         stochastics: &[f64],
@@ -1662,7 +1674,7 @@ pub mod bulk {
     #[allow(deprecated)]
     #[deprecated(
         since = "1.0.0",
-        note = "Users can call the moving average functions directly on the SO"
+        note = "will be removed in 2.0. Apply `moving_average::bulk::moving_average`, or `median` or `mode` from `basic_indicators::bulk`, to the slow stochastic values. See https://github.com/chironmind/CentaurTechnicalIndicators-Rust/blob/main/docs/2_0_PLAN.md"
     )]
     pub fn slowest_stochastic(
         slow_stochastics: &[f64],
@@ -1689,7 +1701,8 @@ pub mod bulk {
     ///
     /// # Returns
     ///
-    /// A vector of calculated values
+    /// A vector of calculated values. A flat window (the highest high equals the lowest low)
+    /// gives `0.0`. A `NaN` close gives `NaN`, flat window or not
     ///
     /// # Errors
     ///
@@ -2185,7 +2198,7 @@ pub mod bulk {
     #[allow(deprecated)]
     #[deprecated(
         since = "1.0.0",
-        note = "Users can call the moving average functions directly on the MACD values to get the signal line."
+        note = "will be removed in 2.0. Apply `moving_average::bulk::moving_average`, or `median` or `mode` from `basic_indicators::bulk`, to the MACD values. See https://github.com/chironmind/CentaurTechnicalIndicators-Rust/blob/main/docs/2_0_PLAN.md"
     )]
     pub fn signal_line(
         macds: &[f64],
@@ -2824,10 +2837,37 @@ mod tests {
     }
 
     #[test]
+    fn single_stochastic_oscillator_flat() {
+        // A flat window has no range to place the price in; returns 0.0, not NaN.
+        assert_eq!(
+            0.0,
+            single::stochastic_oscillator(&[100.0, 100.0, 100.0]).unwrap()
+        );
+        assert_eq!(0.0, single::stochastic_oscillator(&[100.0]).unwrap());
+    }
+
+    #[test]
+    fn single_stochastic_oscillator_flat_nan_latest() {
+        // The flat rule must not hide a missing latest price.
+        let prices = [100.0, 100.0, f64::NAN];
+        assert!(single::stochastic_oscillator(&prices).unwrap().is_nan());
+    }
+
+    #[test]
     fn single_stochastic_oscillator_error() {
         let prices = Vec::new();
         let result = single::stochastic_oscillator(&prices);
         assert!(result.is_err());
+    }
+
+    #[test]
+    fn bulk_stochastic_oscillator_flat_window() {
+        // Only the flat window changes; its neighbours are computed as usual.
+        let prices = [99.0, 100.0, 100.0, 100.0, 101.0];
+        assert_eq!(
+            vec![100.0, 0.0, 100.0],
+            bulk::stochastic_oscillator(&prices, 3_usize).unwrap()
+        );
     }
 
     #[test]
@@ -3230,6 +3270,37 @@ mod tests {
         assert_eq!(
             -37.190082644628525,
             single::williams_percent_r(&highs, &lows, close).unwrap()
+        );
+    }
+
+    #[test]
+    fn single_williams_percent_r_flat() {
+        // A flat window has no range to place the close in; returns 0.0, not NaN.
+        let flat = [100.0, 100.0, 100.0];
+        assert_eq!(
+            0.0,
+            single::williams_percent_r(&flat, &flat, 100.0).unwrap()
+        );
+    }
+
+    #[test]
+    fn single_williams_percent_r_flat_nan_close() {
+        // The flat rule must not hide a missing close.
+        let flat = [100.0, 100.0, 100.0];
+        assert!(single::williams_percent_r(&flat, &flat, f64::NAN)
+            .unwrap()
+            .is_nan());
+    }
+
+    #[test]
+    fn bulk_williams_percent_r_flat_window() {
+        // Only the flat window changes; its neighbours are computed as usual.
+        let highs = [101.0, 100.0, 100.0, 102.0];
+        let lows = [99.0, 100.0, 100.0, 100.0];
+        let close = [100.0, 100.0, 100.0, 101.0];
+        assert_eq!(
+            vec![-50.0, 0.0, -50.0],
+            bulk::williams_percent_r(&highs, &lows, &close, 2_usize).unwrap()
         );
     }
 

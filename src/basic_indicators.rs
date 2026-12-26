@@ -712,7 +712,9 @@ pub mod single {
 /// **bulk**: Functions that compute values of a slice of prices over a period and return a vector.
 pub mod bulk {
     use crate::basic_indicators::single;
-    use crate::validation::{assert_min_period, assert_non_empty, assert_period};
+    use crate::validation::{
+        assert_min_period, assert_non_empty, assert_none_non_positive, assert_period,
+    };
     use crate::AbsDevConfig;
 
     /// Calculates the mean (averages) of a slice of prices over a given period
@@ -829,6 +831,7 @@ pub mod bulk {
     /// # Errors
     ///
     /// Returns `TechnicalIndicatorError::EmptyData` if `prices.is_empty()`
+    /// Returns `TechnicalIndicatorError::InvalidValue` if any price is <= 0
     ///
     /// # Examples
     ///
@@ -843,6 +846,7 @@ pub mod bulk {
     #[inline]
     pub fn log(prices: &[f64]) -> crate::Result<Vec<f64>> {
         assert_non_empty("prices", prices)?;
+        assert_none_non_positive("prices", prices)?;
         Ok(prices.iter().map(|&p| p.ln()).collect())
     }
 
@@ -1423,6 +1427,24 @@ mod tests {
         let prices = Vec::new();
         let result = bulk::log(&prices);
         assert!(result.is_err());
+    }
+
+    #[test]
+    fn bulk_log_errors_on_non_positive() {
+        for bad in [0.0, -1.0] {
+            let result = bulk::log(&[100.0, bad, 101.0]);
+            assert!(matches!(
+                result,
+                Err(crate::TechnicalIndicatorError::InvalidValue { value, .. }) if value == bad
+            ));
+        }
+    }
+
+    #[test]
+    fn bulk_log_passes_nan_through() {
+        let logs = bulk::log(&[1.0, f64::NAN]).unwrap();
+        assert_eq!(0.0, logs[0]);
+        assert!(logs[1].is_nan());
     }
 
     #[test]

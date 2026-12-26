@@ -16,6 +16,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
+### Added
+- Added `.github/workflows/publish.yml`: pushing a `vX.Y.Z` tag checks that the tag matches the version in `Cargo.toml`, runs the tests and publishes the crate to crates.io through Trusted Publishing. No registry token is stored.
+- Added a `package` job to `.github/workflows/rust.yml` that runs `cargo publish --dry-run`.
+- Added a `Releasing` section to `CONTRIBUTING.md`.
+
+### Changed
+- The `#[deprecated]` notes on `momentum_indicators::{single, bulk}::{signal_line, slow_stochastic, slowest_stochastic}` and `volatility_indicators::bulk::volatility_system` now name 2.0 as the release that removes the function, give the replacement, and link `docs/2_0_PLAN.md`. `volatility_system` has no direct replacement.
+- Documented in `volatility_indicators::{single, bulk}::ulcer_index` that the result is `NaN` or infinite when the running maximum is zero at any bar after the first, as in a series that starts with two zero prices. Behavior is unchanged.
+- Documented in `chart_trends::peak_favorable_move` and `chart_trends::valley_favorable_move` that each returns the other's adverse move (maximum adverse excursion, MAE).
+
+### Fixed
+- Fixed `momentum_indicators::single::stochastic_oscillator` returning `NaN` when every price in the window is the same. It now returns `0.0`, as `relative_strength_index` and `chande_momentum_oscillator` do. `bulk::stochastic_oscillator` returns `0.0` for each flat window. A `NaN` latest price still gives `NaN`.
+- Fixed `momentum_indicators::single::williams_percent_r` returning `NaN` or infinity when the highest high equals the lowest low. It now returns `0.0`, and `bulk::williams_percent_r` returns `0.0` for each flat window. A `NaN` close still gives `NaN`.
+- Fixed `basic_indicators::bulk::log` returning `NaN` or `-inf` for a price `<= 0`. It now returns `TechnicalIndicatorError::InvalidValue`, as `log_difference` and `log_standard_deviation` do. A `NaN` price still gives `NaN`.
+
+### Agent Notes
+- `breaking_change`: no
+- `public_api_change`: no
+- `error_variant_change`: none (`basic_indicators::bulk::log` now returns the existing `InvalidValue` for a price `<= 0`)
+- `indicator_semantics_change`: yes (bug fixes on flat and non-positive input only — see Fixed). Migration: code that used `is_nan()` to detect a flat window in `stochastic_oscillator` or `williams_percent_r` must compare the window's high and low instead, because `0.0` is also a normal reading. Code that passes prices `<= 0` to `bulk::log` must filter them first or handle the `Err`.
+- `warmup_or_output_order_change`: none
+
 ## [1.3.0] - 2026-06-18
 
 ### Added
@@ -174,7 +198,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Historical note
 Pre-rebrand RustTI release history is documented in [`docs/CHANGELOG_RUSTTI_LEGACY.md`](docs/CHANGELOG_RUSTTI_LEGACY.md). Legacy entries use explicit `rustti-v*` tag links to avoid ambiguity with Centaur releases.
 
-[Unreleased]: https://github.com/chironmind/CentaurTechnicalIndicators-Rust/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/chironmind/CentaurTechnicalIndicators-Rust/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/chironmind/CentaurTechnicalIndicators-Rust/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/chironmind/CentaurTechnicalIndicators-Rust/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/chironmind/CentaurTechnicalIndicators-Rust/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/chironmind/CentaurTechnicalIndicators-Rust/compare/v1.2.0...v1.2.1

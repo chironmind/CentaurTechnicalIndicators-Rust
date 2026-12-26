@@ -7,8 +7,9 @@ Quick orientation for contributors and coding agents working in `CentaurTechnica
 - `src/`: crate source files (all indicator and shared support modules).
 - `examples/`: usage examples.
 - `assets/`: supporting artifacts (including hand-calculation spreadsheet guidance from `CONTRIBUTING.md`).
-- `docs/`: `ROADMAP.md` (releases in priority order), `BACKLOG.md` (the open work behind each roadmap line), and `2_0_PLAN.md` (the 2.0 breaking changes).
+- `docs/`: `ROADMAP.md` (releases in priority order), `BACKLOG.md` (the open work behind each roadmap line), `2_0_PLAN.md` (the 2.0 breaking changes), and `plans/` (one approved plan per finished task).
 - `.github/workflows/rust.yml`: baseline CI build/test workflow.
+- `.github/workflows/publish.yml`: publishes the crate to crates.io when a `vX.Y.Z` tag is pushed.
 - `CHANGELOG.md`: required entry point for every user-facing change.
 - `AGENTS.md`: agent operating rules and PR/reporting expectations.
 - `CONTRIBUTING.md`: contributor expectations and required validation gates.

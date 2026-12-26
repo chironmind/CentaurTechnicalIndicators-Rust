@@ -47,6 +47,10 @@ pub mod single {
     ///
     /// The calculated indicator value
     ///
+    /// The drawdown at each bar is divided by the highest price so far, so the result is `NaN`
+    /// or infinite when that running maximum is zero at any bar after the first. A series
+    /// that starts with two or more zero prices gives `NaN`; a single zero price gives `0.0`.
+    ///
     /// # Errors
     ///
     /// Returns `TechnicalIndicatorError::EmptyData` if `prices` is empty
@@ -95,7 +99,8 @@ pub mod bulk {
     ///
     /// # Returns
     ///
-    /// A vector of calculated values
+    /// A vector of calculated values. A window whose running maximum is zero at any bar after
+    /// its first gives `NaN` or infinity; see [`single::ulcer_index`]
     ///
     /// # Errors
     ///
@@ -208,7 +213,7 @@ pub mod bulk {
     ///
     #[deprecated(
         since = "1.0.0",
-        note = "This function is deprecated as it is not commonly used."
+        note = "will be removed in 2.0, with no direct replacement. To keep it, stay on a 1.x release or copy the calculation into your own code. See https://github.com/chironmind/CentaurTechnicalIndicators-Rust/blob/main/docs/2_0_PLAN.md"
     )]
     pub fn volatility_system(
         highs: &[f64],
@@ -291,6 +296,15 @@ mod tests {
         let prices = Vec::new();
         let result = single::ulcer_index(&prices);
         assert!(result.is_err());
+    }
+
+    #[test]
+    fn single_ulcer_index_zero_running_maximum() {
+        // Documented behaviour: a zero running maximum makes the drawdown undefined.
+        assert!(single::ulcer_index(&[0.0, 0.0, 0.0]).unwrap().is_nan());
+        assert!(single::ulcer_index(&[0.0, 0.0, 5.0]).unwrap().is_nan());
+        assert_eq!(0.0, single::ulcer_index(&[0.0, 5.0]).unwrap());
+        assert_eq!(0.0, single::ulcer_index(&[0.0]).unwrap());
     }
 
     #[test]
