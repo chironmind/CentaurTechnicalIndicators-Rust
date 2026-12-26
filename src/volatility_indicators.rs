@@ -48,8 +48,8 @@ pub mod single {
     /// The calculated indicator value
     ///
     /// The drawdown at each bar is divided by the highest price so far, so the result is `NaN`
-    /// or infinite when that running maximum is zero at any bar after the first. An all-zero
-    /// series gives `NaN`, and so does one whose first two prices are zero.
+    /// or infinite when that running maximum is zero at any bar after the first. A series
+    /// that starts with two or more zero prices gives `NaN`; a single zero price gives `0.0`.
     ///
     /// # Errors
     ///
@@ -304,6 +304,7 @@ mod tests {
         assert!(single::ulcer_index(&[0.0, 0.0, 0.0]).unwrap().is_nan());
         assert!(single::ulcer_index(&[0.0, 0.0, 5.0]).unwrap().is_nan());
         assert_eq!(0.0, single::ulcer_index(&[0.0, 5.0]).unwrap());
+        assert_eq!(0.0, single::ulcer_index(&[0.0]).unwrap());
     }
 
     #[test]

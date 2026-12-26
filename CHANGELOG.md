@@ -16,7 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
-## [1.4.0] - 2026-12-25
+## [1.4.0] - 2026-12-26
 
 ### Added
 - Added `.github/workflows/publish.yml`: pushing a `vX.Y.Z` tag checks that the tag matches the version in `Cargo.toml`, runs the tests and publishes the crate to crates.io through Trusted Publishing. No registry token is stored.
@@ -25,7 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 - The `#[deprecated]` notes on `momentum_indicators::{single, bulk}::{signal_line, slow_stochastic, slowest_stochastic}` and `volatility_indicators::bulk::volatility_system` now name 2.0 as the release that removes the function, give the replacement, and link `docs/2_0_PLAN.md`. `volatility_system` has no direct replacement.
-- Documented in `volatility_indicators::{single, bulk}::ulcer_index` that the result is `NaN` or infinite when the running maximum is zero at any bar after the first, as in an all-zero series. Behavior is unchanged.
+- Documented in `volatility_indicators::{single, bulk}::ulcer_index` that the result is `NaN` or infinite when the running maximum is zero at any bar after the first, as in a series that starts with two zero prices. Behavior is unchanged.
 - Documented in `chart_trends::peak_favorable_move` and `chart_trends::valley_favorable_move` that each returns the other's adverse move (maximum adverse excursion, MAE).
 
 ### Fixed

@@ -403,7 +403,7 @@ pub mod single {
     /// # Returns
     ///
     /// The calculated indicator value, or `0.0` if the window is flat (the highest high equals
-    /// the lowest low)
+    /// the lowest low). A `NaN` close gives `NaN`, flat window or not
     ///
     /// # Errors
     ///
@@ -1702,7 +1702,7 @@ pub mod bulk {
     /// # Returns
     ///
     /// A vector of calculated values. A flat window (the highest high equals the lowest low)
-    /// gives `0.0`
+    /// gives `0.0`. A `NaN` close gives `NaN`, flat window or not
     ///
     /// # Errors
     ///

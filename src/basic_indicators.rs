@@ -712,7 +712,9 @@ pub mod single {
 /// **bulk**: Functions that compute values of a slice of prices over a period and return a vector.
 pub mod bulk {
     use crate::basic_indicators::single;
-    use crate::validation::{assert_min_period, assert_non_empty, assert_period};
+    use crate::validation::{
+        assert_min_period, assert_non_empty, assert_none_non_positive, assert_period,
+    };
     use crate::AbsDevConfig;
 
     /// Calculates the mean (averages) of a slice of prices over a given period
@@ -844,17 +846,7 @@ pub mod bulk {
     #[inline]
     pub fn log(prices: &[f64]) -> crate::Result<Vec<f64>> {
         assert_non_empty("prices", prices)?;
-        // No early exit, so the compiler can vectorise the check.
-        let has_non_positive = prices.iter().fold(false, |found, &p| found | (p <= 0.0));
-        if has_non_positive {
-            if let Some(&price) = prices.iter().find(|&&p| p <= 0.0) {
-                return Err(crate::TechnicalIndicatorError::InvalidValue {
-                    name: "prices".to_string(),
-                    value: price,
-                    reason: "requires all positive values".to_string(),
-                });
-            }
-        }
+        assert_none_non_positive("prices", prices)?;
         Ok(prices.iter().map(|&p| p.ln()).collect())
     }
 
